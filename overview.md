@@ -252,3 +252,7 @@ Because Picasa meticulously manages this ecosystem, you can reverse a saved stat
 ## 6.5. Picasa ini file format
 
 See the [Picasa ini file format](ini/format.md).
+
+
+Project of note
+[https://github.com/mpistora/PicasaOpenMap](https://github.com/mpistora/PicasaOpenMap)
