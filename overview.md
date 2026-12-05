@@ -263,3 +263,4 @@ Projects of note
 - [https://github.com/wonx/picasasnap](https://github.com/wonx/picasasnap)
 - [https://github.com/riyasy/FlyPhotos](https://github.com/riyasy/FlyPhotos)
 - [https://github.com/storytold/artcraft/issues/2892](https://github.com/storytold/artcraft/issues/2892)
+- [https://github.com/kuopinghsu/picasso](https://github.com/kuopinghsu/picasso)
