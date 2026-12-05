@@ -1,0 +1,17 @@
+*.class
+
+# Package Files #
+*.jar
+*.war
+*.ear
+/Download
+/export
+/lib
+/bin
+
+/*.iml
+/.classpath
+/.gradle
+/.idea
+/.project
+/.settings
