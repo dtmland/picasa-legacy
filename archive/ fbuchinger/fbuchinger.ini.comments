@@ -1,0 +1,265 @@
+VijayS1
+commented
+on Mar 24, 2014
+With picasa v3.9.137, we have an [.album:343asdf34asdf] section with
+Name
+token
+description
+date
+
+also the [img] sections,
+have an albums tag, which a csv of album tokens.
+
+@anton-rudeshko
+anton-rudeshko
+commented
+on Aug 1, 2014
+Great job, @fbuchinger!
+
+@dolmen
+dolmen
+commented
+on Aug 3, 2014
+Missing entries seen in the wild for a picture:
+
+category
+flipped
+rotate
+height
+width
+moddate
+redo
+crop
+Missing sections seen in the wild:
+
+encoding
+See also:
+http://skisoo.com/blog/en/2013/how-to-read-picasa-3-9-database-and-extract-faces/
+http://www.organizepictures.com/2013/09/everything-you-need-to-know-about-picasa-metadata
+
+@bremme
+bremme
+commented
+on Aug 27, 2014
+A little addition on the "[Contacts]" section. I think if you are logged into your Google account you will indeed get the "[Contacts]" section in your picasa.ini files. But if you only use local contact, you will get a "[Contacts2]" section which looks like this:
+
+[Contacts2]
+b8e4117cf1d6615b=Roy Avery;;
+47d06f0716518784=Kenyatta Folkers;;
+7913c869eff350e5=Beatris Riveria;;
+
+Other than that, the actual reference to the face tag rectangle is the same, e.g.
+
+faces=rect64(3f845bcb59418507),7913c869eff350e5;rect64(9eb15e89b6b584c1),47d06f0716518784
+
+Side-note
+By doing so, I think, you don't even need a contacts.xml file to properly import the face tags since all the required information is already in the picasa.ini file(s) (If you write your tags to xmp, which I would suggest, importing will always work properly anyway)
+
+@bremme
+bremme
+commented
+on Aug 27, 2014
+Another addition on your contact TODO, when a face is recognized but "not yet confirmed" (the rectangle around the face is known and a name is suggested). You will see: ffffffffffffffff as the <contact_id> like this:
+
+[image.jpg]
+faces=rect64(92b80000ffd4b7b3),ffffffffffffffff
+
+When a face is detected but there is not suggestion ( unidentified faces), nothing will show up in the picasa.ini file.
+
+@felciano
+felciano
+commented
+on Dec 6, 2014
+This is great -- thanks for putting it together! I'm trying to reconstruct a set of Picasa albums that were overwritten. I've restored the .picasa.ini files from a backup but the albums still aren't refreshing correctly in the UI. Is there a way to force that to happen, or to otherwise force Picasa to update itself from the these .picasa.ini files?
+
+@jneander
+jneander
+commented
+on Aug 7, 2015
+Has anyone determined the significance of moddate?
+
+@curtallred
+curtallred
+commented
+on Dec 18, 2016
+Regarding the [Contacts] and [Contacts2] sections... I wrote a Lightroom plugin for migrating from Picasa to lightroom which converts all picasa data from the ini files and imports into to Lightroom (http://picasa-lightroom.com/). It represents each "contact" as a lightroom collection. It failed for one user who had been using Picasa for many years and many versions. Her picasa.ini file had both a [Contacts] and [Contacts2] section. The [Contacts2] section did not follow the format above. It seemed to be the same format of the old [Contacts] section but with a different hash ID after the comma.
+
+Here are the exact sections, except I changed the real google user name to "gusername":
+
+[Contacts]
+5f77f57cb52e692f=gusername_lh,24
+6bdfb483883b2240=gusername_lh,4a85b54a8ce2cf5e
+
+...
+[Contacts2]
+5f77f57cb52e692f=gusername_lh,pAaGvJzUJogbyOHe35zrLvk0eDu008jLD35j21Br71E
+
+Questions:
+
+Does anyone know the rules behind the above migration from Contacts to Contacts2?
+Whats the difference between the comma and semicolon separators?
+It seems like at some version of Picasa, they switched from Contacts to Contacts2. If the old Contacts section is present, is it used at all? or is all the information transferred to Contacts2?
+@Benevolent
+Benevolent
+commented
+on Jun 26, 2019
+Thanks for keeping this still alive. I am trying to mimic picasa with scala based implementation (a bit of overkill, but excellent practice). For this any support on contents of .picasa.ini decoding is interesting.
+
+Here are few enigmas in terms of hex dump. Logic somehow explains the usage.
+.
+.
+album=604c294a68b0de9cc9222c4714f289d5
+.
+.
+[.album:604c294a68b0de9cc9222c4714f289d5]
+name=P_r_a_t_i_c_A
+token=604c294a68b0de9cc9222c4714f289d5
+date=2010-03-17T02:44:57+02:00
+
+@SlimJimPoisson
+SlimJimPoisson
+commented
+on Jun 11, 2020
+This may not be useful to anyone so far after, but I created a VBA function to apply Picasa cropping to image files. Hope it helps!
+
+ Sub CropImage(byval SourceImagePathFileName As String, CroppedImagePathFileName As String, byval Rect64 As String, ByVal ImageWidth As Integer, byval ImageHeight As Integer)
+
+	'Uses Microsoft Windows Image Aquisition Library v2.0
+	'or Dim as Objects and then use CreateObject("WIA.ImageFile"), etc.
+    Dim WIAImage As New WIA.ImageFile
+    Dim WIAImageProcess As New WIA.ImageProcess
+
+    Call WIAImage.LoadFile(SourceImagePathFileName)
+    Call WIAImageProcess.filters.Add(WIAImageProcess.FilterInfos("Crop").FilterID)
+    
+    Rect64 = Right(string(16, "0") & Rect64, 16)
+    With WIAImageProcess.filters(1)
+        .Properties("Left") = (CLng("&H" & Mid(Rect64, 1, 4)) / 65536) * ImageWidth
+        .Properties("Top") = (CLng("&H" & Mid(Rect64, 5, 4)) / 65536) * ImageHeight
+        .Properties("Right") = ImageWidth - ((CLng("&H" & Mid(Rect64, 9, 4)) / 65536) * ImageWidth)
+        .Properties("Bottom") = ImageHeight - ((CLng("&H" & Mid(Rect64, 13, 4)) / 65536) * ImageHeight)
+    End With
+    
+    Set WIAImage = WIAImageProcess.Apply(WIAImage)
+    If Dir(outFile) <> "" Then Kill outFile
+    Call WIAImage.SaveFile(outFile)
+
+End Sub
+`
+
+@DougRogers
+DougRogers
+commented
+on Jul 15, 2022
+Hello all.
+I am writing an image organization tool that will import picasa.ini files. This document has helped a lot with processing, but I do not have enough real examples of all the possible fields. If the author will allow it, I am asking for people to post .ini files or at least snippets from the files.
+
+@SlimJimPoisson
+SlimJimPoisson
+commented
+on Jul 30, 2022
+Hello all. I am writing an image organization tool that will import picasa.ini files. This document has helped a lot with processing, but I do not have enough real examples of all the possible fields. If the author will allow it, I am asking for people to post .ini files or at least snippets from the files.
+
+I scanned around 800 .picasa.ini files and found the following.
+
+Most of the sections contain one of the file names from the directory with the following fields:
+
+albums=65d12673f3b51e3fc3006f7cc3d01e54
+backuphash=10002
+BKTag All Pictures-backuphash=10005
+caption=
+crop=rect64(10000000f1ddff49)
+faces=rect64(18fe0cc96f9357f5),632e71e2ffd6c6d;rect64(97070ba0ef375859),632e71e2ffd6c6d
+filters=autocolor=1;autolight=1;enhance=1;autolight=1;autocolor=1;
+filters=crop64=1,10000000f1ddff49;
+filters=crop64=1,105034a0ffffd6d2;finetune2=1,0.333333,0.176842,0.193684,00000000,0.000000;
+geotag=33.770556,-84.293055
+height=3456
+IIDLIST_name_lh=4da0bbdd9d705362
+keywords=Key1,Key2
+moddate=8094e2826277cd01
+originhash=033f1132c87469f2bb7c5f4e41c18e6b
+redo=autocolor=1;
+redo=crop64=1,1c000934f322d3f8;
+redo=enhance=1;
+redo=unsharp=1,0.748538;
+rotate=rotate(0) (0-3)
+screensaver=yes
+star=yes
+textactive=0
+width=5184
+
+I have included a random example (or more) in most cases. I don't have any insight into some of these fields or values.
+
+There were several other sections that appeared with from occasionally to rarely appear.
+
+The [Picasa] section was most common. I found the following fields:
+
+date=28653.387326
+description=Default album for newly uploaded photos.
+name_lh=5593677179451574065 (name was my name)
+link=https://picasaweb.google.com/data/feed/back_compat/user/...
+P2category=
+
+There were two sections [Contacts] and [Contacts2], ironically [Contacts2] was far more common. No clue about these fields.
+
+05292=hsahp
+05292=hsahpukcab
+05292=hsahpukcab-serutciP llA gaTKB
+1447b1ab3ef73a70=Name;;
+b1881b43b57eebb1=name_lh,6a44442f8e272c6b
+
+[(null)] sections were usually blank but sometimes had an album field with the format d9c69752d39d957ca6b30faa28a0af9f.
+
+Some sections appear like [.album:00f20de01a6ae500a676a7093fb00d53] with the following fields:
+date=2004-12-26T14:21:40+08:00
+description=19 results: name, faces
+name_lh=5943079517704006497 ("name" was my name)
+location=City, State, Country
+token=00f20de01a6ae500a676a7093fb00d53
+
+Finally, very rarely there was a [photoid] with a long list of lines that look like this:
+
+5593677297697706850=Filename.jpg
+
+Let me know if I can provide anything further.
+
+@DougRogers
+DougRogers
+commented
+on Jul 30, 2022
+@SlimJimPoisson Thank you. I will use these as test cases. I appreciate you taking the time to do this.
+
+@DougRogers
+DougRogers
+commented
+on Jul 30, 2022
+I think Contacts2 is version 2 of the Contact data.
+
+I think 'redo' are commands that have been undone and can now be redone. I will add those to command stack.
+
+I have not seen the link command. I wonder if they are active since they point to picasa web. Do those links work for you? I suspect I should ignore that field.
+
+I can't figure out the moddate format, which I assume is modification date.
+
+geotag looks like longitude/latitude
+
+Can you post a photoid header? I have not seen that one.
+
+I'm guessing width/height are just image info
+
+I'm ignoring all the hash commands since I have no idea what they are.
+
+@Philipp91
+Philipp91
+commented
+on Aug 14, 2022
+I'm wondering about the encoding of these files. Is it UTF-8?
+
+@DougRogers
+DougRogers
+commented
+on Aug 14, 2022
+@Philipp91 In English language Windows, .picasa.ini files are encoded in UTF-8
+
+Other languages will probably need a different encoding to support the character set for the file names.
