@@ -1,6 +1,8 @@
 # Picasa Technical Architecture
 
 - [https://github.com/sanchomuzax/PicasaPy](https://github.com/sanchomuzax/PicasaPy)
+- [https://sanchomuzax.substack.com/p/ejjel-is-fejleszt-az-agentem-ujrairja](https://sanchomuzax.substack.com/p/ejjel-is-fejleszt-az-agentem-ujrairja)
+- [https://notebook.google.com/notebook/f70b0a1c-1ef2-4f72-98ae-2bb7e946ba1e](https://notebook.google.com/notebook/f70b0a1c-1ef2-4f72-98ae-2bb7e946ba1e)
 
 ## 1. Rendering Engine: OpenGL, Not DirectX
 
