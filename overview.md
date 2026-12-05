@@ -254,5 +254,7 @@ Because Picasa meticulously manages this ecosystem, you can reverse a saved stat
 See the [Picasa ini file format](ini/format.md).
 
 
-Project of note
+Projects of note
 [https://github.com/mpistora/PicasaOpenMap](https://github.com/mpistora/PicasaOpenMap)
+[https://github.com/wonx/picasasnap](https://github.com/wonx/picasasnap)
+[https://github.com/riyasy/FlyPhotos](https://github.com/riyasy/FlyPhotos)
