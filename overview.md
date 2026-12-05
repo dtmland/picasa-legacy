@@ -1,5 +1,7 @@
 # Picasa Technical Architecture
 
+- [https://github.com/sanchomuzax/PicasaPy](https://github.com/sanchomuzax/PicasaPy)
+
 ## 1. Rendering Engine: OpenGL, Not DirectX
 
 While Picasa was primarily a Windows app, its core user interface and real-time photo effects did not use Microsoft's proprietary DirectX or Direct3D framework. Picasa used OpenGL under the hood for all of its UI rendering.
