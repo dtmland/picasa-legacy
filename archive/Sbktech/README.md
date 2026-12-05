@@ -1,73 +1,84 @@
-Sbktech
-The Picasa .pmp format
-Posted by Unknown at 1:03 PM
-I recently needed to dig into Picasa's internal databases to get some information that it appeared to store only there, and not finding the answer on the interwebs, here are my notes about their format. Please do let me know if you have more information about this file format.
+# The Picasa `.pmp` Format
 
-The notes are for the Mac OS, Picasa version 3.9.0.522.
+Notes on Picasa's internal databases, based on Picasa for Mac OS, version **3.9.0.522**. These notes describe information that was not readily available elsewhere. If you have more information about this file format, please share it.
 
-The database files are found under
+## Database Location
 
+On macOS, the database files are located in:
+
+```text
 $HOME/Library/Application Support/Google/Picasa3/db3
+```
 
-on the Macs, and there are equivalent locations on other platforms. Under here are a set of files with a .pmp suffix, which are the database files.
+Equivalent locations exist on other platforms. The directory contains database files with a `.pmp` suffix.
 
-[BTW: The files with the .db suffix just hold thumbnails of various groups of images. They are in the standard windows thumbs.db format, and here's a link that has more useful information about this format.]
+Files with a `.db` suffix hold thumbnails for groups of images. They use the standard Windows `thumbs.db` format.
 
-Each .pmp file represents a field in a table, and the table is identified by a common prefix as follows:
+## Tables and Fields
 
+Each `.pmp` file represents a field in a table. Files belonging to the same table share a prefix. For example:
+
+```text
 $ ls -1 catdata_*
 catdata_0
 catdata_catpri.pmp
 catdata_name.pmp
 catdata_state.pmp
-The file with the _0 suffix is a marker file to identify the table, and each .pmp file sharing that prefix is a field for that table. For instance, catdata_state.pmp contains records for the field state in the table catdata, and so forth.
+```
 
-All files start with the four magic bytes: 0xcd 0xcc 0xcc 0x3f
+The file ending in `_0` is a marker identifying the table. Each `.pmp` file with the same prefix represents a field in that table. For example, `catdata_state.pmp` contains the `state` field for the `catdata` table.
 
-The marker files (ie, files that end in _0) only contain the magic bytes.
+All files start with the four magic bytes `0xcd 0xcc 0xcc 0x3f`. Marker files ending in `_0` contain only these bytes.
 
-The pmp file is in little-endian format rather than the usual network byte/big-endian format.
+PMP files use little-endian byte order rather than the usual network byte order (big-endian). The values below are written as little-endian values, so their bytes appear reversed in a hex dump.
 
-There are several areas where I just see constants -- I don't know the purpose of these and I'll list them out. Please note: all values are presented in little-endian format, so if you hex-dump a file, you should see the bytes reversed.
+## Header
 
-Header
+| Size | Field | Description |
+| --- | --- | --- |
+| 4 bytes | Magic | `0x3fcccccd` |
+| 2 bytes | Field type | Unsigned short |
+| 2 bytes | Constant | `0x1332` |
+| 4 bytes | Constant | `0x00000002` |
+| 2 bytes | Field type | Unsigned short; identical to the first field-type value |
+| 2 bytes | Constant | `0x1332` |
+| 4 bytes | Number of entries | Unsigned int |
 
-4bytes: magic: 0x3fcccccd
-2bytes: field-type: unsigned short.
-2bytes: 0x1332 -- constant.
-4bytes: 0x00000002 -- constant.
-2bytes: field-type: unsigned short -- identical with field-type above.
-2bytes: 0x1332 -- constant.
-4bytes: number-of-entries: unsigned int.
+The header is followed by `number-of-entries` records. Their format depends on the field type:
 
-Following the header are "number-of-entries" records, whose format depends on the field-type. The field-type values are:
+| Type | Record format |
+| --- | --- |
+| `0x0` | Null-terminated strings. It is unknown whether Unicode is supported. |
+| `0x1` | Unsigned integer, 4 bytes |
+| `0x2` | Date, 8-byte double in Microsoft's Variant Time format |
+| `0x3` | Unsigned byte, 1 byte |
+| `0x4` | Unsigned long, 8 bytes |
+| `0x5` | Unsigned short, 2 bytes |
+| `0x6` | Null-terminated string (possibly CSV strings) |
+| `0x7` | Unsigned int, 4 bytes |
 
-0x0: null-terminated strings. I haven't tested how (if at all) it can store unicode.
+### Date Values
 
-0x1: unsigned integers, 4 bytes.
+Variant Time stores the number of days since midnight on December 30, 1899. Fractional values represent fractions of a day; for example, `3.25` represents 6:00 a.m. on January 2, 1900. Negative values represent days before December 30, 1899, but the Picasa user interface prevents dates earlier than December 31, 1903.
 
-0x2: dates, 8 bytes as a double. The date is represented in Microsoft's Variant Time format. The 8 bytes are a double, and the value is the number of days from midnight Dec 30, 1899. Fractional values are fractions of a day, so for instance, 3.25 represents 6:00 A.M. on January 2, 1900. While negative values are legitimate in the Microsoft format and indicates days prior to Dec 30, 1899, the Picasa user interface currently prevents dates older than Dec 31, 1903 from being used.
+## Record Indexing
 
-0x3: byte field, 1 unsigned byte.
+Entities are indexed by their record number in each file. For example, reading record 7273 from all files named `imagedata_*pmp` gives the fields for entity `#7273` in the `imagedata` table.
 
-0x4: unsigned long, 8bytes.
+Not every field file for a table necessarily contains the same number of records. The underlying library is expected to return the equivalent of `undefined` when reading a record beyond the end of a field file.
 
-0x5: unsigned short, 2bytes.
+## Example Output
 
-0x6: null-terminated string. (possibly csv strings?)
+A small Java program for dumping `.pmp` file contents is included below. Compile it and run it against one or more `.pmp` files:
 
-0x7: unsigned int, 4 bytes.
+```sh
+javac -g -d . Read.java
+java Read "$HOME/Library/Application Support/Google/Picasa3/db3/catdata_name.pmp"
+```
 
-The entities are indexed by their record number in each file. Ie, fetching the 7273'rd record in all files named imagedata_*pmp gives information about the fields for entity #7273 in the imagedata table.
+Example output:
 
-You might expect every "field file" for a given table to contain the same number of records, but this is not always the case. I expect the underlying library returns the equivalent of undefined when fetching fields for a record beyond the "end" of any given field file.
-
-Finally, a small java program to dump out whatever information I've gathered thus far. Compile, and run against a set of .pmp files.
-
-Here is a sample run.
-
-$ javac -g -d . Read.java
-$ java Read "$HOME/Library/Application Support/Google/Picasa3/db3/catdata_name.pmp"
+```text
 /Users/kbs/Library/Application Support/Google/Picasa3/db3/catdata_name.pmp:type=0
 nentries: 10
 [0] Labels
@@ -80,8 +91,11 @@ nentries: 10
 [7] Other Stuff
 [8] Hidden Folders
 [9] People
-And here's the code.
+```
 
+## Java Example
+
+```java
 import java.io.*;
 import java.util.*;
 
@@ -291,3 +305,4 @@ public class Read
         return ret;
     }
 }
+```
