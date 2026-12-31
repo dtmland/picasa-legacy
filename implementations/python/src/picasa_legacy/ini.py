@@ -26,6 +26,9 @@ import os
 from dataclasses import dataclass
 from typing import Iterator, List, Optional, Tuple, Union
 
+from ._io import atomic_write_bytes
+from .errors import FormatError
+
 PathLike = Union[str, "os.PathLike[str]"]
 DEFAULT_NEWLINE = "\r\n"
 
@@ -200,7 +203,10 @@ class IniDocument:
         elif data.startswith(codecs.BOM_UTF16_BE):
             data, bom, enc = data[2:], True, enc or "utf-16-be"
         enc = enc or "utf-8"
-        text = data.decode(enc, "surrogateescape")
+        try:
+            text = data.decode(enc, "surrogateescape")
+        except UnicodeDecodeError as exc:  # e.g. an odd number of bytes in UTF-16
+            raise FormatError(f"cannot decode ini file as {enc}: {exc}") from None
         return cls.parse(text, encoding=enc, bom=bom)
 
     @classmethod
@@ -215,17 +221,17 @@ class IniDocument:
     def to_bytes(self) -> bytes:
         body = self.dumps().encode(self.encoding, "surrogateescape")
         if self.bom:
+            try:
+                codec = codecs.lookup(self.encoding).name
+            except LookupError:
+                codec = ""
             body = {"utf-8": codecs.BOM_UTF8, "utf-16-le": codecs.BOM_UTF16_LE,
-                    "utf-16-be": codecs.BOM_UTF16_BE}.get(self.encoding, b"") + body
+                    "utf-16-be": codecs.BOM_UTF16_BE}.get(codec, b"") + body
         return body
 
     def save(self, path: PathLike) -> None:
         """Write atomically (temp file + rename) so Picasa never sees a half-written file."""
-        path = os.fspath(path)
-        tmp = f"{path}.tmp{os.getpid()}"
-        with open(tmp, "wb") as fh:
-            fh.write(self.to_bytes())
-        os.replace(tmp, path)
+        atomic_write_bytes(path, self.to_bytes())
 
     # -- navigation --------------------------------------------------------
     def section_names(self) -> List[str]:
@@ -245,15 +251,22 @@ class IniDocument:
     def __iter__(self) -> Iterator[IniSection]:
         return iter(s for s in self.sections if s.name is not None)
 
+    def lookup(self, name: str) -> Optional[IniSection]:
+        """Find a section by name: exact match first, then case-insensitively.
+
+        Photo sections are named after files on a case-insensitive file system.
+        """
+        return self.section(name) or self.section(name, ignore_case=True)
+
     def get(self, section: str, key: str, default: Optional[str] = None) -> Optional[str]:
-        s = self.section(section)
+        s = self.lookup(section)
         return default if s is None else s.get(key, default)
 
     def set(self, section: str, key: str, value: str) -> None:
         self.ensure_section(section).set(key, value)
 
     def ensure_section(self, name: str) -> IniSection:
-        s = self.section(name)
+        s = self.lookup(name)
         if s is None:
             if self.sections and self.sections[-1].lines and not self.sections[-1].lines[-1].eol:
                 self.sections[-1].lines[-1].eol = self.newline

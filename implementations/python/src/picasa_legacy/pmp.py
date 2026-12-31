@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Union
 
+from ._io import atomic_write_bytes
 from .errors import FormatError, MagicError, TruncatedError
 
 MAGIC = 0x3FCCCCCD
@@ -172,16 +173,20 @@ def dumps_pmp(column: PmpColumn) -> bytes:
             out += str(s).encode("utf-8", "surrogateescape") + b"\x00"
     else:
         fmt, _ = _FIXED[ptype]
+        values = column.values
+        if ptype in _UNSIGNED_COMPAT:
+            # columns read with signed=False hold values in [2^(n-1), 2^n): fold them back
+            half = 1 << (8 * struct.calcsize(fmt) - 1)
+            values = [v - 2 * half if half <= v < 2 * half else v for v in values]
         try:
-            out += struct.pack(f"<{len(column.values)}{fmt}", *column.values)
+            out += struct.pack(f"<{len(values)}{fmt}", *values)
         except struct.error as exc:
             raise ValueError(f"value out of range for {ptype.name}: {exc}") from None
     return bytes(out)
 
 
 def write_pmp(path: Union[str, "os.PathLike[str]"], column: PmpColumn) -> None:
-    with open(path, "wb") as fh:
-        fh.write(dumps_pmp(column))
+    atomic_write_bytes(path, dumps_pmp(column))
 
 
 # ---------------------------------------------------------------------------
@@ -258,5 +263,4 @@ class PmpTable:
         for cname, col in self.columns.items():
             write_pmp(os.path.join(directory, f"{self.name}_{cname}.pmp"), col)
         if marker:
-            with open(os.path.join(directory, f"{self.name}_0"), "wb") as fh:
-                fh.write(MARKER_BYTES)
+            atomic_write_bytes(os.path.join(directory, f"{self.name}_0"), MARKER_BYTES)

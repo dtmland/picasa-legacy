@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Iterator, List, Optional, Tuple, Union
 
+from ._io import atomic_write_bytes
 from .errors import FormatError, MagicError, TruncatedError
 from .timeutil import filetime_to_datetime
 
@@ -152,14 +153,16 @@ class ThumbIndex:
     # -- writing -----------------------------------------------------------
     def dumps(self) -> bytes:
         out = bytearray(_HEADER.pack(MAGIC, len(self.entries)))
-        for e in self.entries:
+        for n, e in enumerate(self.entries):
             out += e.name.encode("utf-8", "surrogateescape") + b"\x00"
-            out += _TAIL.pack(e.created, e.modified, e.size, e.type, e.dirty, e.valid, e.parent)
+            try:
+                out += _TAIL.pack(e.created, e.modified, e.size, e.type, e.dirty, e.valid, e.parent)
+            except struct.error as exc:
+                raise FormatError(f"thumbindex entry {n}: field out of range: {exc}") from None
         return bytes(out)
 
     def write(self, path: Union[str, "os.PathLike[str]"]) -> None:
-        with open(path, "wb") as fh:
-            fh.write(self.dumps())
+        atomic_write_bytes(path, self.dumps())
 
     # -- path resolution ---------------------------------------------------
     def parent_of(self, i: int) -> Optional[int]:

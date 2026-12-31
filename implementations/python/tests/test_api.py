@@ -232,3 +232,72 @@ def test_pmp_non_utf8_strings_survive_roundtrip():
 
     raw = bytes.fromhex("cdcccc3f00003213020000000000321301000000") + b"caf\xe9\x00"
     assert dumps_pmp(parse_pmp(raw)) == raw
+
+
+# ------------------------------------------------- regressions from review
+def test_write_store_layout_matches_spec(tmp_path):
+    write_store(tmp_path, "t", {}, slot_count=2)
+    assert (tmp_path / "t_0.db").read_bytes() == bytes.fromhex("cdcccc3f")  # empty store: magic only
+    write_store(tmp_path, "t", {1: b"\xff\xd8\xff\xd9"}, slot_count=2)
+    assert (tmp_path / "t_0.db").read_bytes() == bytes.fromhex("cdcccc3f") + b"\xff\xd8\xff\xd9"
+    from picasa_legacy import ThumbStore
+
+    s = ThumbStore.open(tmp_path, "t")
+    assert (s.index.offsets[1], s.index.sizes[1]) == (4, 4)
+    assert s.jpeg(1) == b"\xff\xd8\xff\xd9"
+
+
+def test_failed_binary_write_keeps_existing_file(tmp_path):
+    from picasa_legacy import ThumbIndex, ThumbIndexEntry, write_pmp
+    from picasa_legacy.errors import FormatError
+
+    pmp = tmp_path / "t_c.pmp"
+    write_pmp(pmp, PmpColumn(PmpType.UINT32, [1, 2]))
+    before = pmp.read_bytes()
+    with pytest.raises(ValueError):
+        write_pmp(pmp, PmpColumn(PmpType.UINT32, [1, -1]))
+    assert pmp.read_bytes() == before
+
+    db = tmp_path / "thumbindex.db"
+    ThumbIndex([ThumbIndexEntry("a", 0, 0, 1, 2, 0, 1, 0)]).write(db)
+    before = db.read_bytes()
+    with pytest.raises(FormatError):
+        ThumbIndex([ThumbIndexEntry("a", 0, 0, 2 ** 32, 2, 0, 1, 0)]).write(db)
+    assert db.read_bytes() == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["t_c.pmp", "thumbindex.db"]  # no temp files left
+
+
+def test_unsigned_compat_columns_roundtrip():
+    from picasa_legacy import dumps_pmp, parse_pmp
+
+    raw = dumps_pmp(PmpColumn(PmpType.INT32, [-86, 5]))
+    col = parse_pmp(raw, signed=False)
+    assert col.values == [0xFFFFFFAA, 5]
+    assert dumps_pmp(col) == raw
+
+
+def test_ini_set_matches_section_case_insensitively(tmp_path, capsys):
+    ini = tmp_path / ".picasa.ini"
+    ini.write_text("[IMG_1.JPG]\nstar=yes\n", newline="")
+    assert main(["ini-set", str(ini), "img_1.jpg", "caption", "x"]) == 0
+    assert ini.read_text() == "[IMG_1.JPG]\nstar=yes\ncaption=x\n"
+
+
+def test_out_of_range_values_report_errors(capsys):
+    assert PicasaIni.parse("[Picasa]\ndate=1e30\n").folder.date is None
+    assert PicasaIni.parse("[Picasa]\ndate=inf\n").folder.date is None
+    assert main(["rect64-encode", "0", "0", "1", "1", "--size", "0x0"]) == 2
+
+
+def test_keywords_drop_empty_items_and_bom_survives_codec_spelling():
+    assert PicasaIni.parse("[a.jpg]\nkeywords=a,,b,\n").photo("a.jpg").keywords == ["a", "b"]
+    doc = IniDocument.from_bytes(b"\xef\xbb\xbf[a]\r\nx=1\r\n", encoding="UTF-8")
+    assert doc.to_bytes() == b"\xef\xbb\xbf[a]\r\nx=1\r\n"
+
+
+def test_thumbs_export_skips_stale_slots(tmp_path, capsys):
+    write_store(tmp_path, "thumbs", {1: b"\xff\xd8\xff\xd9", 2: b"not a jpeg"}, slot_count=3)
+    out = tmp_path / "out"
+    assert main(["thumbs-export", str(tmp_path), "thumbs", str(out)]) == 0
+    assert [p.name for p in out.iterdir()] == ["0000000001.jpg"]
+    assert "skipped 1" in capsys.readouterr().out

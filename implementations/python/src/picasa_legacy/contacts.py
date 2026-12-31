@@ -21,6 +21,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Union
 
+from ._io import atomic_write_bytes
+
 PathLike = Union[str, "os.PathLike[str]"]
 
 
@@ -97,5 +99,4 @@ class Contacts:
         return b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="utf-8") + b"\n"
 
     def save(self, path: PathLike) -> None:
-        with open(path, "wb") as fh:
-            fh.write(self.dumps())
+        atomic_write_bytes(path, self.dumps())

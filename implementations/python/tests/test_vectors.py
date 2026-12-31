@@ -138,8 +138,9 @@ def test_thumbcache_vector(tmp_path):
             assert blob is None
         else:
             assert blob == bytes.fromhex(s["blob_hex"])
+            assert (store.jpeg(s["slot"]) is not None) == s["valid_jpeg"]
             assert (idx.offsets[s["slot"]], idx.sizes[s["slot"]], idx.checksums[s["slot"]]) == (s["offset"], s["size"], s["checksum"])
-    assert list(store.used()) == [1, 2]
+    assert list(store.used()) == [1, 2, 3]
     assert store.blob(99) is None
 
 

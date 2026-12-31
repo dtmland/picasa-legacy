@@ -36,6 +36,8 @@ def _size(text: Optional[str]):
     if not text:
         return None
     w, _, h = text.lower().partition("x")
+    if int(w) <= 0 or int(h) <= 0:
+        raise ValueError(f"image size must be positive: {text!r}")
     return int(w), int(h)
 
 
@@ -92,7 +94,7 @@ def cmd_ini_get(a) -> None:
 
 def cmd_ini_set(a) -> None:
     ini = PicasaIni.load(a.path)
-    ini.doc.set(a.section, a.key, a.value)
+    ini.doc.set(a.section, a.key, a.value)  # section: exact match first, then case-insensitive
     ini.save(a.path)
 
 
@@ -164,11 +166,16 @@ def cmd_thumbs_export(a) -> None:
     store = ThumbStore.open(a.directory, a.cache)
     os.makedirs(a.output, exist_ok=True)
     n = 0
+    skipped = 0
     for slot in store.used():
+        data = store.jpeg(slot)
+        if data is None:  # stale slot, or a non-JPEG store such as albums
+            skipped += 1
+            continue
         with open(os.path.join(a.output, f"{slot:010d}.jpg"), "wb") as fh:
-            fh.write(store.blob(slot))
+            fh.write(data)
         n += 1
-    print(f"exported {n} blobs to {a.output}")
+    print(f"exported {n} blobs to {a.output}" + (f" (skipped {skipped} slots that are not valid JPEGs)" if skipped else ""))
 
 
 # -- db ----------------------------------------------------------------------
@@ -254,7 +261,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         args.fn(args)
-    except (PicasaError, OSError, ValueError) as exc:
+    except (PicasaError, OSError, ValueError, OverflowError, ZeroDivisionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return 0

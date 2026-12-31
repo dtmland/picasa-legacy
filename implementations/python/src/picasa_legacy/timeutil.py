@@ -23,7 +23,10 @@ def variant_to_datetime(days: float) -> datetime:
     Negative values are interpreted linearly (``epoch + days``). Real Picasa
     data never contains dates before 1903.
     """
-    return VARIANT_EPOCH + timedelta(microseconds=round(days * 86_400_000_000))
+    try:
+        return VARIANT_EPOCH + timedelta(microseconds=round(days * 86_400_000_000))
+    except (OverflowError, ValueError):
+        raise ValueError(f"variant time {days!r} is outside the supported date range") from None
 
 
 def datetime_to_variant(dt: datetime) -> float:
@@ -41,7 +44,10 @@ def format_variant(days: float, decimals: int = 6) -> str:
 
 def filetime_to_datetime(ft: int) -> datetime:
     """Convert a FILETIME to an aware UTC :class:`datetime` (microsecond precision)."""
-    return FILETIME_EPOCH + timedelta(microseconds=ft // 10)
+    try:
+        return FILETIME_EPOCH + timedelta(microseconds=ft // 10)
+    except OverflowError:
+        raise ValueError(f"FILETIME {ft} is outside the supported date range") from None
 
 
 def datetime_to_filetime(dt: datetime) -> int:

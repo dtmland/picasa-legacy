@@ -9,6 +9,8 @@ against the language-neutral vectors in [`spec/testvectors/`](../../spec/testvec
 * Python 3.9 or newer, **no third-party runtime dependencies**.
 * Lossless by design: an unchanged `.picasa.ini` or `.pmp` file is written back
   byte for byte, and an edit touches only the changed line.
+* Every writer replaces its target atomically (temporary file in the same folder, then
+  rename), so a failed write never leaves a truncated file.
 * **Never point a writer at files that a running Picasa has open.** Work on a
   copy, or close Picasa first. See [`docs/storage/pmp-format.md`](../../docs/storage/pmp-format.md#5-writing).
 

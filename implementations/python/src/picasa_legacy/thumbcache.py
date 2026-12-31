@@ -2,8 +2,9 @@
 
 Each cache is a pair of files in ``db3/``:
 
-* ``<name>_0.db`` – the data file: the JPEG blobs (``albums_0.db`` holds raw
-  BGRA bitmaps instead), simply concatenated.
+* ``<name>_0.db`` – the data file: the 4-byte magic ``CD CC CC 3F`` followed by
+  the blobs (JPEGs; ``albums_0.db`` holds raw BGRA bitmaps instead). The first
+  blob therefore sits at offset 4 and an empty store is exactly 4 bytes.
 * ``<name>_index.db`` – the index. Little-endian::
 
       float32  version   = 1.6   (bytes CD CC CC 3F)
@@ -26,9 +27,12 @@ import struct
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Union
 
+from ._io import atomic_write_bytes
 from .errors import FormatError, MagicError, TruncatedError
 
 VERSION_BITS = 0x3FCCCCCD  # float32 1.6
+DATA_MAGIC = struct.pack("<I", VERSION_BITS)  # the data file starts with the same 4 bytes
+SIZE_MASK = 0xFFFFFF  # the size field is 24 bits wide
 
 #: cache name -> (longest-side pixels of the stored JPEGs, role). Values are
 #: measured on real catalogues (see docs).
@@ -115,11 +119,28 @@ class ThumbStore:
     def used(self) -> Iterator[int]:
         return self.index.used()
 
-    def blob(self, slot: int) -> Optional[bytes]:
-        """Bytes of ``slot`` or ``None`` for an unused / out-of-range slot."""
-        if not 0 <= slot < len(self.index) or self.index.sizes[slot] == 0:
+    def jpeg(self, slot: int) -> Optional[bytes]:
+        """Like :meth:`blob` but ``None`` unless the bytes start with ``FF D8`` and end with ``FF D9``."""
+        try:
+            data = self.blob(slot)
+        except TruncatedError:
             return None
-        off, size = self.index.offsets[slot], self.index.sizes[slot]
+        if data is None or not (data[:2] == b"\xff\xd8" and data[-2:] == b"\xff\xd9"):
+            return None
+        return data
+
+    def blob(self, slot: int) -> Optional[bytes]:
+        """Bytes of ``slot`` or ``None`` for an unused / out-of-range slot.
+
+        The size field is 24 bits wide; the upper byte is masked off. Slots can be
+        *stale* (their byte range reused by another blob); use :meth:`jpeg` for the
+        JPEG tiers to filter those out.
+        """
+        if not 0 <= slot < len(self.index):
+            return None
+        off, size = self.index.offsets[slot], self.index.sizes[slot] & SIZE_MASK
+        if size == 0:
+            return None
         with open(self.data_path, "rb") as fh:
             fh.seek(off)
             data = fh.read(size)
@@ -132,13 +153,15 @@ def write_store(db3_dir: PathLike, name: str, blobs: Dict[int, bytes], slot_coun
                 checksums: Optional[Dict[int, int]] = None) -> None:
     """Write a fresh ``<name>_0.db`` / ``<name>_index.db`` pair.
 
-    ``blobs`` maps slot -> bytes (JPEG data). Unused slots get offset 0, size 0.
-    ``checksums`` maps slot -> 32-bit staleness stamp (see :func:`thumb_checksum`);
-    missing entries are written as 0.
+    ``blobs`` maps slot -> bytes (JPEG data). The data file starts with the 4-byte
+    magic and the first blob is stored at offset 4. Unused slots get offset 0,
+    size 0. ``checksums`` maps slot -> 32-bit staleness stamp (see
+    :func:`thumb_checksum`); missing entries are written as 0. Both files are
+    replaced atomically, data file first.
     """
     checksums = checksums or {}
     idx = SlotIndex([0] * slot_count, [0] * slot_count, [0] * slot_count)
-    data = bytearray()
+    data = bytearray(DATA_MAGIC)
     for slot in sorted(blobs):
         if not 0 <= slot < slot_count:
             raise ValueError(f"slot {slot} outside 0..{slot_count - 1}")
@@ -149,11 +172,10 @@ def write_store(db3_dir: PathLike, name: str, blobs: Dict[int, bytes], slot_coun
         idx.sizes[slot] = len(b)
         idx.checksums[slot] = checksums.get(slot, 0)
         data += b
+    index_bytes = idx.dumps()
     os.makedirs(db3_dir, exist_ok=True)
-    with open(os.path.join(db3_dir, f"{name}_0.db"), "wb") as fh:
-        fh.write(bytes(data))
-    with open(os.path.join(db3_dir, f"{name}_index.db"), "wb") as fh:
-        fh.write(idx.dumps())
+    atomic_write_bytes(os.path.join(db3_dir, f"{name}_0.db"), bytes(data))
+    atomic_write_bytes(os.path.join(db3_dir, f"{name}_index.db"), index_bytes)
 
 
 # ---------------------------------------------------------------------------

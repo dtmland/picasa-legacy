@@ -111,7 +111,7 @@ class PhotoEntry(_Bound):
     @property
     def keywords(self) -> List[str]:
         v = self._get("keywords")
-        return [k for k in v.split(",")] if v else []
+        return [k for k in v.split(",") if k] if v else []
 
     @keywords.setter
     def keywords(self, values: Optional[List[str]]) -> None:

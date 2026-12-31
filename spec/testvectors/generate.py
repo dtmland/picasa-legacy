@@ -174,9 +174,10 @@ VECTORS["thumbindex.json"] = {
 # thumbnail cache
 # --------------------------------------------------------------------------
 blob1, blob2 = bytes.fromhex("ffd8ffe000104a464946ffd9"), bytes.fromhex("ffd8ffd9")
-sizes = [0, len(blob1), len(blob2)]
-offsets = [0, 0, len(blob1)]
-checks = [0, 0x11223344, 0x55667788]
+DATA_MAGIC = bytes.fromhex("cdcccc3f")  # the data file starts with the same 4 bytes as the index
+sizes = [0, len(blob1), len(blob2), 4]
+offsets = [0, 4, 4 + len(blob1), 5]  # slot 3 is stale: its range overlaps blob1 and is not a JPEG
+checks = [0, 0x11223344, 0x55667788, 0x01020304]
 
 
 def arr(vals) -> bytes:
@@ -185,13 +186,16 @@ def arr(vals) -> bytes:
 
 index_bytes = struct.pack("<I", 0x3FCCCCCD) + arr([]) + arr(checks) + arr(offsets) + arr(sizes)
 VECTORS["thumbcache.json"] = {
-    "description": "A *_index.db / *_0.db pair: float32 1.6 version, then four count-prefixed uint32 arrays (empty, checksum, offset, size). Size = 20 + 12n.",
+    "description": "A *_index.db / *_0.db pair. Index: float32 1.6 version, then four count-prefixed uint32 arrays (empty, checksum, offset, size), size = 20 + 12n. Data file: the same 4 magic bytes, then the blobs (first blob at offset 4). Slot 3 is a stale slot: it has a size but its bytes are not a JPEG.",
     "index_hex": hexs(index_bytes),
-    "data_hex": hexs(blob1 + blob2),
+    "data_hex": hexs(DATA_MAGIC + blob1 + blob2),
     "slots": [
-        {"slot": 0, "used": False}, {"slot": 1, "used": True, "offset": 0, "size": len(blob1), "checksum": 0x11223344,
-                                      "blob_hex": hexs(blob1)},
-        {"slot": 2, "used": True, "offset": len(blob1), "size": len(blob2), "checksum": 0x55667788, "blob_hex": hexs(blob2)},
+        {"slot": 0, "used": False}, {"slot": 1, "used": True, "offset": 4, "size": len(blob1), "checksum": 0x11223344,
+                                      "blob_hex": hexs(blob1), "valid_jpeg": True},
+        {"slot": 2, "used": True, "offset": 4 + len(blob1), "size": len(blob2), "checksum": 0x55667788,
+         "blob_hex": hexs(blob2), "valid_jpeg": True},
+        {"slot": 3, "used": True, "offset": 5, "size": 4, "checksum": 0x01020304,
+         "blob_hex": hexs((DATA_MAGIC + blob1 + blob2)[5:9]), "valid_jpeg": False},
     ],
     "index_size_formula": "20 + 12 * n",
     "invalid": [
