@@ -1,0 +1,137 @@
+{
+  "description": "Complete .pmp files (20-byte header + packed values) and their decoded values.",
+  "header": {
+    "magic": "3fcccccd",
+    "const_a": "1332",
+    "const_b": 2,
+    "layout": "<IHHIHHI"
+  },
+  "valid": [
+    {
+      "id": "string",
+      "type": 0,
+      "hex": "cdcccc3f000032130200000000003213040000004c6162656c730050726f6a656374732028696e7465726e616c2900466f6c64657273206f6e204469736b00c39c6ec3af636f646520e29c9300",
+      "values": [
+        "Labels",
+        "Projects (internal)",
+        "Folders on Disk",
+        "Ünïcode ✓"
+      ],
+      "source": "names from the SBK catdata_name.pmp example"
+    },
+    {
+      "id": "cstring-list",
+      "type": 6,
+      "hex": "cdcccc3f06003213020000000600321302000000612c622c630000",
+      "values": [
+        "a,b,c",
+        ""
+      ]
+    },
+    {
+      "id": "uint32",
+      "type": 1,
+      "hex": "cdcccc3f010032130200000001003213030000000000000001000000ffffffff",
+      "values": [
+        0,
+        1,
+        4294967295
+      ]
+    },
+    {
+      "id": "double",
+      "type": 2,
+      "hex": "cdcccc3f020032130200000002003213020000000000000040f8d8400000000000000a40",
+      "values": [
+        25569.0,
+        3.25
+      ]
+    },
+    {
+      "id": "int8",
+      "type": 3,
+      "hex": "cdcccc3f03003213020000000300321303000000ff007f",
+      "values": [
+        -1,
+        0,
+        127
+      ],
+      "values_unsigned_compat": [
+        255,
+        0,
+        127
+      ],
+      "note": "type 0x03 is signed per binary analysis; older readers treated it as unsigned"
+    },
+    {
+      "id": "uint64",
+      "type": 4,
+      "hex": "cdcccc3f040032130200000004003213020000000100000000000000ffffffffffffffff",
+      "values": [
+        "1",
+        "18446744073709551615"
+      ],
+      "values_are_decimal_strings": true
+    },
+    {
+      "id": "uint16",
+      "type": 5,
+      "hex": "cdcccc3f050032130200000005003213020000000000ffff",
+      "values": [
+        0,
+        65535
+      ]
+    },
+    {
+      "id": "int32",
+      "type": 7,
+      "hex": "cdcccc3f07003213020000000700321302000000aaffffffffffff7f",
+      "values": [
+        -86,
+        2147483647
+      ],
+      "values_unsigned_compat": [
+        4294967210,
+        2147483647
+      ],
+      "note": "0xFFFFFFAA = -86 (an edit_width value seen in the PPY analysis)"
+    },
+    {
+      "id": "empty-uint32",
+      "type": 1,
+      "hex": "cdcccc3f01003213020000000100321300000000",
+      "values": []
+    }
+  ],
+  "marker_file_hex": "cdcccc3f",
+  "invalid": [
+    {
+      "id": "bad-magic",
+      "hex": "0000000001003213020000000100321300000000"
+    },
+    {
+      "id": "type-mismatch",
+      "hex": "cdcccc3f01003213020000000500321300000000"
+    },
+    {
+      "id": "unknown-type",
+      "hex": "cdcccc3f09003213020000000900321300000000"
+    },
+    {
+      "id": "truncated-values",
+      "hex": "cdcccc3f010032130200000001003213030000000100000002000000"
+    },
+    {
+      "id": "trailing-bytes",
+      "hex": "cdcccc3f010032130200000001003213010000000100000002000000"
+    },
+    {
+      "id": "unterminated-string",
+      "hex": "cdcccc3f00003213020000000000321301000000616263"
+    },
+    {
+      "id": "short-header",
+      "hex": "cdcccc3f0000"
+    }
+  ]
+}

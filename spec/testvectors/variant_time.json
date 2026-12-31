@@ -1,0 +1,38 @@
+{
+  "description": "OLE variant time (days since 1899-12-30) to naive local ISO time.",
+  "cases": [
+    {
+      "days": 0.0,
+      "iso": "1899-12-30T00:00:00"
+    },
+    {
+      "days": 1.0,
+      "iso": "1899-12-31T00:00:00"
+    },
+    {
+      "days": 3.25,
+      "iso": "1900-01-02T06:00:00",
+      "source": "SBK blog"
+    },
+    {
+      "days": 25569.0,
+      "iso": "1970-01-01T00:00:00",
+      "source": "Unix epoch offset used by SBK/PDR (25569)"
+    },
+    {
+      "days": 40909.0,
+      "iso": "2012-01-01T00:00:00",
+      "source": "spreadsheet serial for 2012-01-01"
+    },
+    {
+      "days": 40788.407998,
+      "iso": "2011-09-02T09:47:31.027200",
+      "source": "value from P3M iniinfo.py docstring"
+    },
+    {
+      "days": 28653.387326,
+      "iso": "1978-06-12T09:17:44.966400",
+      "source": "value from FBU thread"
+    }
+  ]
+}

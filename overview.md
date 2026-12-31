@@ -1,3 +1,5 @@
+> **Seed note.** This is the original, unverified starting note for the project. Several of its claims were checked and found wrong or incomplete; see the claims audit in [`docs/overview/architecture.md`](docs/overview/architecture.md) and the verified pages under [`docs/`](docs/README.md). It is kept unchanged below for reference.
+
 # Picasa Technical Architecture
 
 - [https://github.com/sanchomuzax/PicasaPy](https://github.com/sanchomuzax/PicasaPy)

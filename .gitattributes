@@ -1,0 +1,3 @@
+# Test fixtures must keep their exact bytes (line endings, BOMs, encodings).
+spec/testvectors/ini/*.ini -text
+spec/testvectors/*.json text eol=lf

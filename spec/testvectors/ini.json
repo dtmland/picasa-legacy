@@ -1,0 +1,65 @@
+{
+  "description": "Parsing expectations for the .ini fixtures in ./ini and for byte-level cases. Every fixture must round-trip byte-for-byte (parse then serialise gives the identical bytes). Section/key lookups: keys are split at the FIRST '='; a section header is a line that starts with '[' and ends with ']' (the content between the first '[' and the LAST ']' is the name); for duplicate keys the last one wins; first section wins for duplicate section names.",
+  "files": [
+    {
+      "file": "ini/fbuchinger-style.ini",
+      "section_names": ["Picasa", "Contacts", "P7025200.ORF", "IMG_1283.JPG"],
+      "sections": {
+        "Picasa": {"name": "Foo Bar birthday", "category": "Folders on Disk", "P2category": "Downloaded Albums~otheruserid", "joedoe_lh": "5620038667642797505"},
+        "Contacts": {"d10a8325c557b085": "joedoe_lh,cb989580bc43a91", "8e62398ebda8c1a5": "joedoe_lh,4bd750800fb6a6b8"}
+      },
+      "photo_names": ["P7025200.ORF", "IMG_1283.JPG"],
+      "photos": {
+        "P7025200.ORF": {
+          "star": true, "caption": "dummy", "keywords": ["beer", "empanadas", "keyword with spaces"], "backuphash": "36003",
+          "filters": "enhance=1;crop64=1,45930000ba03defe;",
+          "filter_names": ["enhance", "crop64"],
+          "crop_from_filters_hex16": "45930000ba03defe",
+          "faces": [
+            {"hex16": "3f845bcb59418507", "contact": "8e62398ebda8c1a5"},
+            {"hex16": "9eb15e89b6b584c1", "contact": "d10a8325c557b085"}
+          ],
+          "raw_keys": ["star", "caption", "keywords", "backuphash", "IIDLIST_joedoe_lh", "filters", "text", "textactive", "faces"],
+          "text": "1;136;11;sample text;Aharoni;0.279301,0.503929,0.033333,0.000000;v1,4294967295,4278190080,128.000000,1.000000,0.364486,0.878906,700,258,49152;;"
+        },
+        "IMG_1283.JPG": {"crop_hex16": "7fed0000ffffffff", "star": false, "backuphash": "24256", "filter_names": ["crop64", "tilt", "PencilSketch", "Vignette"]}
+      }
+    },
+    {
+      "file": "ini/local-contacts-albums.ini",
+      "section_names": ["Picasa", "Contacts2", ".album:604c294a68b0de9cc9222c4714f289d5", "image one.jpg", "image two.jpg"],
+      "folder": {"name": "Holiday 1978", "date_days": 28653.387326, "date_iso": "1978-06-12T09:17:44.966400", "description": "Default album for newly uploaded photos.", "location": "Sampletown, Exampleland"},
+      "contacts2": {"b8e4117cf1d6615b": "Roy Avery", "47d06f0716518784": "Kenyatta Folkers", "7913c869eff350e5": "Beatris Riveria"},
+      "albums": {"604c294a68b0de9cc9222c4714f289d5": {"name": "Beach", "date": "2010-03-17T02:44:57+02:00", "description": "2 results: name, faces", "location": "City, State, Country"}},
+      "photo_names": ["image one.jpg", "image two.jpg"],
+      "photos": {
+        "image one.jpg": {"albums": ["604c294a68b0de9cc9222c4714f289d5"], "rotate": 1, "geotag": [33.770556, -84.293055], "width": 4608, "height": 3456, "star": true, "redo": "autocolor=1;",
+          "faces": [{"hex16": "3f845bcb59418507", "contact": "7913c869eff350e5", "has_person": true}, {"hex16": "9eb15e89b6b584c1", "contact": "47d06f0716518784", "has_person": true}]},
+        "image two.jpg": {"faces": [{"hex16": "92b80000ffd4b7b3", "contact": "ffffffffffffffff", "has_person": false}], "crop_hex16": "05bf05d4f9bcfad1", "moddate": "8094e2826277cd01", "rotate": null, "geotag": null}
+      }
+    },
+    {
+      "file": "ini/edge-cases.ini",
+      "section_names": ["Picasa", "photo [1].jpg", "UPPER.JPG", "Last.jpg"],
+      "has_pre_section_block": true,
+      "photo_names": ["photo [1].jpg", "UPPER.JPG", "Last.jpg"],
+      "sections": {
+        "photo [1].jpg": {"caption": "name contains square brackets", "note": "value = with = equals ; and semicolons, and commas", "empty": "", "unknown_future_key": "kept verbatim"},
+        "UPPER.JPG": {"star": "no"}
+      },
+      "photos": {"UPPER.JPG": {"star": false, "note": "last duplicate key (star=no) wins"}}
+    }
+  ],
+  "bytes_cases": [
+    {"id": "crlf-no-trailing-newline", "hex": "5b5069636173615d0d0a6e616d653d460d0a5b612e6a70675d0d0a737461723d796573", "newline": "\r\n", "section_names": ["Picasa", "a.jpg"], "ends_with_newline": false},
+    {"id": "utf8-bom", "hex": "efbbbf5b5069636173615d0a6e616d653dc3a40a", "encoding": "utf-8", "bom": true, "name": "ä"},
+    {"id": "invalid-utf8-preserved", "hex": "5b612e6a70675d0a63617074696f6e3de90a", "note": "0xE9 alone is invalid UTF-8 (latin-1 'é'); it must survive a round trip unchanged"},
+    {"id": "utf16le-bom", "hex": "fffe5b005000690063006100730061005d00", "encoding": "utf-16-le", "bom": true, "section_names": ["Picasa"], "note": "UTF-16 LE with BOM, no trailing newline"}
+  ],
+  "edit_cases": [
+    {"id": "set-existing-keeps-other-lines", "input": "[a.jpg]\nstar=yes\ncaption=old\nbackuphash=1\n", "section": "a.jpg", "key": "caption", "value": "new", "output": "[a.jpg]\nstar=yes\ncaption=new\nbackuphash=1\n"},
+    {"id": "append-new-key", "input": "[a.jpg]\nstar=yes\n\n[b.jpg]\nstar=yes\n", "section": "a.jpg", "key": "caption", "value": "x", "output": "[a.jpg]\nstar=yes\ncaption=x\n\n[b.jpg]\nstar=yes\n"},
+    {"id": "create-section", "input": "[a.jpg]\nstar=yes\n", "section": "b.jpg", "key": "star", "value": "yes", "output": "[a.jpg]\nstar=yes\n[b.jpg]\nstar=yes\n", "note": "new sections are appended; line ending of the file is reused"},
+    {"id": "crlf-preserved", "input": "[a.jpg]\r\nstar=yes\r\n", "section": "a.jpg", "key": "caption", "value": "x", "output": "[a.jpg]\r\nstar=yes\r\ncaption=x\r\n"}
+  ]
+}
