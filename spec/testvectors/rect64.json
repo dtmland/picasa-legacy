@@ -1,0 +1,157 @@
+{
+  "description": "Decoding/encoding of rect64 values. Components are left, top, right, bottom (16-bit, big-endian order inside the hex string); fraction = raw / 65535.",
+  "divisor": 65535,
+  "decode": [
+    {
+      "id": "fbuchinger-face",
+      "input": "rect64(3f845bcb59418507)",
+      "hex16": "3f845bcb59418507",
+      "raw": [
+        16260,
+        23499,
+        22849,
+        34055
+      ],
+      "source": "FBU gist (components); divisor per P3M/PDR"
+    },
+    {
+      "id": "leading-zero-stripped-15-digits",
+      "input": "rect64(5bf05d4f9bcfad1)",
+      "hex16": "05bf05d4f9bcfad1",
+      "raw": [
+        1471,
+        1492,
+        63932,
+        64209
+      ],
+      "normalized_6dp": [
+        0.022446,
+        0.022766,
+        0.97554,
+        0.979767
+      ],
+      "source": "P3M iniinfo.py docstring (cropxy output)"
+    },
+    {
+      "id": "leading-zero-stripped-metasave",
+      "input": "rect64(8c20842f6d7fed1)",
+      "hex16": "08c20842f6d7fed1",
+      "raw": [
+        2242,
+        2114,
+        63191,
+        65233
+      ],
+      "normalized_6dp": [
+        0.034211,
+        0.032258,
+        0.964233,
+        0.995392
+      ],
+      "source": "MSV README (ini.cropxy output)"
+    },
+    {
+      "id": "bare-hex-no-wrapper",
+      "input": "67873bec9e1e933d",
+      "hex16": "67873bec9e1e933d",
+      "raw": [
+        26503,
+        15340,
+        40478,
+        37693
+      ],
+      "pixels_floor_3264x2448": [
+        1319,
+        573,
+        2016,
+        1407
+      ],
+      "source": "PDR blog (pixel values); blog's hex column is garbled, the decimal values match"
+    },
+    {
+      "id": "full-width-crop",
+      "input": "rect64(7fed0000ffffffff)",
+      "hex16": "7fed0000ffffffff",
+      "raw": [
+        32749,
+        0,
+        65535,
+        65535
+      ],
+      "normalized_right_bottom": [
+        1.0,
+        1.0
+      ],
+      "source": "OVW/FBU sample ini"
+    },
+    {
+      "id": "face-from-comment-thread",
+      "input": "rect64(92b80000ffd4b7b3)",
+      "hex16": "92b80000ffd4b7b3",
+      "raw": [
+        37560,
+        0,
+        65492,
+        47027
+      ],
+      "source": "FBU comment thread"
+    },
+    {
+      "id": "zero",
+      "input": "rect64(0)",
+      "hex16": "0000000000000000",
+      "raw": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "source": "synthetic"
+    }
+  ],
+  "encode": [
+    {
+      "normalized": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "hex": "ffffffff",
+      "hex16": "00000000ffffffff"
+    },
+    {
+      "raw": [
+        1471,
+        1492,
+        63932,
+        64209
+      ],
+      "hex": "5bf05d4f9bcfad1",
+      "hex16": "05bf05d4f9bcfad1"
+    },
+    {
+      "normalized": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "raw": [
+        32768,
+        32768,
+        32768,
+        32768
+      ],
+      "hex": "8000800080008000",
+      "note": "0.5*65535 = 32767.5; round-half-up and round-half-to-even both give 32768"
+    }
+  ],
+  "invalid": [
+    "rect64()",
+    "rect64(xyz)",
+    "rect64(10000000000000000)",
+    "",
+    "rect(1234)"
+  ]
+}

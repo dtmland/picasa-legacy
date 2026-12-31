@@ -1,0 +1,160 @@
+{
+  "description": "Tokenising a filters=/redo= value: ';'-separated steps, each 'name=arg,arg,...'. Output must re-serialise to the input.",
+  "cases": [
+    {
+      "input": "crop64=1,45930000ba03defe;enhance=1;",
+      "steps": [
+        {
+          "name": "crop64",
+          "args": [
+            "1",
+            "45930000ba03defe"
+          ]
+        },
+        {
+          "name": "enhance",
+          "args": [
+            "1"
+          ]
+        }
+      ],
+      "source": "FBU"
+    },
+    {
+      "input": "autocolor=1;autolight=1;enhance=1;autolight=1;autocolor=1;",
+      "steps": [
+        {
+          "name": "autocolor",
+          "args": [
+            "1"
+          ]
+        },
+        {
+          "name": "autolight",
+          "args": [
+            "1"
+          ]
+        },
+        {
+          "name": "enhance",
+          "args": [
+            "1"
+          ]
+        },
+        {
+          "name": "autolight",
+          "args": [
+            "1"
+          ]
+        },
+        {
+          "name": "autocolor",
+          "args": [
+            "1"
+          ]
+        }
+      ],
+      "source": "FBU thread"
+    },
+    {
+      "input": "finetune2=1,0.333333,0.176842,0.193684,00000000,0.000000;",
+      "steps": [
+        {
+          "name": "finetune2",
+          "args": [
+            "1",
+            "0.333333",
+            "0.176842",
+            "0.193684",
+            "00000000",
+            "0.000000"
+          ]
+        }
+      ],
+      "source": "ini/format.md"
+    },
+    {
+      "input": "crop64=1,7fed0000ffffffff;tilt=1,-1.000000,0.000000;PencilSketch=1,2.000000,100.000000,0.000000;Vignette=1,35.000000,1.400000,0.000000,00000000;",
+      "steps": [
+        {
+          "name": "crop64",
+          "args": [
+            "1",
+            "7fed0000ffffffff"
+          ]
+        },
+        {
+          "name": "tilt",
+          "args": [
+            "1",
+            "-1.000000",
+            "0.000000"
+          ]
+        },
+        {
+          "name": "PencilSketch",
+          "args": [
+            "1",
+            "2.000000",
+            "100.000000",
+            "0.000000"
+          ]
+        },
+        {
+          "name": "Vignette",
+          "args": [
+            "1",
+            "35.000000",
+            "1.400000",
+            "0.000000",
+            "00000000"
+          ]
+        }
+      ],
+      "source": "ini/format.md"
+    },
+    {
+      "input": "PicnikTint=1,0.000000,0080cfff;",
+      "steps": [
+        {
+          "name": "PicnikTint",
+          "args": [
+            "1",
+            "0.000000",
+            "0080cfff"
+          ]
+        }
+      ],
+      "source": "ini/format.md"
+    },
+    {
+      "input": "filters=1;",
+      "steps": [
+        {
+          "name": "filters",
+          "args": [
+            "1"
+          ]
+        }
+      ],
+      "source": "synthetic: a step named like its key"
+    },
+    {
+      "input": "redeye=1",
+      "steps": [
+        {
+          "name": "redeye",
+          "args": [
+            "1"
+          ]
+        }
+      ],
+      "source": "synthetic: no trailing semicolon is preserved on output"
+    },
+    {
+      "input": "",
+      "steps": [],
+      "source": "synthetic: empty"
+    }
+  ]
+}

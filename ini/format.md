@@ -1,3 +1,5 @@
+> **Seed note.** This is the original starting note. The maintained, verified specification is [`docs/storage/picasa-ini.md`](../docs/storage/picasa-ini.md) (grammar, all keys, parsing rules) with [`filters-reference.md`](../docs/storage/filters-reference.md) and [`data-encodings.md`](../docs/storage/data-encodings.md). Known corrections are listed in [`docs/00-conventions-and-sources.md`](../docs/00-conventions-and-sources.md) §5 (e.g. `rect64` divides by 65535, not 65536). Kept unchanged below for reference.
+
 # Picasa ini file format
 
 https://gist.githubusercontent.com/fbuchinger/1073823/raw/9986cc61ae67afeca2f4a2f984d7b5d4a818d4f0/.picasa.ini

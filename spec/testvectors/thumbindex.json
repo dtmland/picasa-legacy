@@ -1,0 +1,113 @@
+{
+  "description": "thumbindex.db: header (magic 0x40466666 + count) then NUL-terminated name + 30-byte tail per entry.",
+  "hex": "6666464008000000433a5c50696374757265735c0000405e7b76c9cc0100405e7b76c9cc0100000000010000000001ffffffff612e6a70670000405e7b76c9cc0180d6f67b76c9cc013930000002000000000100000000c3a42e706e670000405e7b76c9cc0100405e7b76c9cc01630000000e000000010100000000000000000000000000000000000000000000000000000000000000ffffffff443a5c417263686976655c0000405e7b76c9cc0100405e7b76c9cc0100000000010000000001ffffffff636c69702e6d70340000405e7b76c9cc0100405e7b76c9cc01070000000a00000000010400000074706c000000000000000000000000000000000000000000e90300000001010000006f727068616e2e6a70670000405e7b76c9cc0100405e7b76c9cc01010000000200000000014d000000",
+  "count": 8,
+  "tail_layout": "<QQIIBBI  created,modified,size,type,dirty,valid,parent",
+  "entries": [
+    {
+      "slot": 0,
+      "name": "C:\\Pictures\\",
+      "created": "129700000000000000",
+      "modified": "129700000000000000",
+      "size": 0,
+      "type": 1,
+      "dirty": 0,
+      "valid": 1,
+      "parent": 4294967295
+    },
+    {
+      "slot": 1,
+      "name": "a.jpg",
+      "created": "129700000000000000",
+      "modified": "129700000010000000",
+      "size": 12345,
+      "type": 2,
+      "dirty": 0,
+      "valid": 1,
+      "parent": 0
+    },
+    {
+      "slot": 2,
+      "name": "ä.png",
+      "created": "129700000000000000",
+      "modified": "129700000000000000",
+      "size": 99,
+      "type": 14,
+      "dirty": 1,
+      "valid": 1,
+      "parent": 0
+    },
+    {
+      "slot": 3,
+      "name": "",
+      "created": "0",
+      "modified": "0",
+      "size": 0,
+      "type": 0,
+      "dirty": 0,
+      "valid": 0,
+      "parent": 4294967295
+    },
+    {
+      "slot": 4,
+      "name": "D:\\Archive\\",
+      "created": "129700000000000000",
+      "modified": "129700000000000000",
+      "size": 0,
+      "type": 1,
+      "dirty": 0,
+      "valid": 1,
+      "parent": 4294967295
+    },
+    {
+      "slot": 5,
+      "name": "clip.mp4",
+      "created": "129700000000000000",
+      "modified": "129700000000000000",
+      "size": 7,
+      "type": 10,
+      "dirty": 0,
+      "valid": 1,
+      "parent": 4
+    },
+    {
+      "slot": 6,
+      "name": "tpl",
+      "created": "0",
+      "modified": "0",
+      "size": 0,
+      "type": 1001,
+      "dirty": 0,
+      "valid": 1,
+      "parent": 1
+    },
+    {
+      "slot": 7,
+      "name": "orphan.jpg",
+      "created": "129700000000000000",
+      "modified": "129700000000000000",
+      "size": 1,
+      "type": 2,
+      "dirty": 0,
+      "valid": 1,
+      "parent": 77
+    }
+  ],
+  "full_paths": {
+    "0": "C:\\Pictures\\",
+    "1": "C:\\Pictures\\a.jpg",
+    "2": "C:\\Pictures\\ä.png",
+    "3": "",
+    "4": "D:\\Archive\\",
+    "5": "D:\\Archive\\clip.mp4",
+    "6": "tpl",
+    "7": "orphan.jpg"
+  },
+  "files": [
+    1,
+    2,
+    5,
+    7
+  ],
+  "magic_bytes": "66664640"
+}

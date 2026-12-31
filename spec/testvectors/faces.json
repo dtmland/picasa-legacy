@@ -1,0 +1,53 @@
+{
+  "description": "faces= values: 'rect64(hex),id' entries separated by ';'. id ffffffffffffffff = ignored face (not a contact); 0 = legacy 'no person'. has_person is false for both.",
+  "cases": [
+    {
+      "input": "rect64(3f845bcb59418507),8e62398ebda8c1a5;rect64(9eb15e89b6b584c1),d10a8325c557b085",
+      "faces": [
+        {
+          "hex16": "3f845bcb59418507",
+          "contact": "8e62398ebda8c1a5",
+          "has_person": true
+        },
+        {
+          "hex16": "9eb15e89b6b584c1",
+          "contact": "d10a8325c557b085",
+          "has_person": true
+        }
+      ],
+      "source": "FBU"
+    },
+    {
+      "input": "rect64(92b80000ffd4b7b3),ffffffffffffffff",
+      "faces": [
+        {
+          "hex16": "92b80000ffd4b7b3",
+          "contact": "ffffffffffffffff",
+          "has_person": false,
+          "ignored": true
+        }
+      ],
+      "source": "FBU thread"
+    },
+    {
+      "input": "rect64(18fe0cc96f9357f5),632e71e2ffd6c6d;rect64(97070ba0ef375859),632e71e2ffd6c6d",
+      "faces": [
+        {
+          "hex16": "18fe0cc96f9357f5",
+          "contact": "632e71e2ffd6c6d",
+          "has_person": true
+        },
+        {
+          "hex16": "97070ba0ef375859",
+          "contact": "632e71e2ffd6c6d",
+          "has_person": true
+        }
+      ],
+      "source": "FBU thread (15-digit contact id kept verbatim)"
+    },
+    {
+      "input": "",
+      "faces": []
+    }
+  ]
+}
